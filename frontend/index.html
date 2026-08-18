@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRA - Secure Desktop Voice Assistant</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="space-bg"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <div class="brand-logo"><i class="fa-solid fa-microchip"></i></div>
+                <div class="brand-info">
+                    <h1>ULTRA</h1>
+                    <span class="sub-brand">Desktop Core v1.0</span>
+                </div>
+            </div>
+
+            <!-- Voice ID Status -->
+            <div class="voice-security-status block-section">
+                <h3>Voice Security</h3>
+                <div id="security-badge" class="badge unauthorized">
+                    <i id="security-icon" class="fa-solid fa-lock"></i>
+                    <span id="security-text">Voice Profile Uncalibrated</span>
+                </div>
+                <button id="btn-enroll-wizard" class="btn btn-primary btn-full">
+                    <i class="fa-solid fa-key"></i> Calibrate Voice ID
+                </button>
+            </div>
+
+            <!-- Realtime Metrics -->
+            <div class="metrics block-section">
+                <h3>System Performance</h3>
+                
+                <div class="metric-item">
+                    <div class="metric-label">
+                        <span><i class="fa-solid fa-microchip icon-cpu"></i> CPU Usage</span>
+                        <span id="cpu-value">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="cpu-progress" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-label">
+                        <span><i class="fa-solid fa-memory icon-ram"></i> Memory (RAM)</span>
+                        <span id="ram-value">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="ram-progress" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-label">
+                        <span><i class="fa-solid fa-battery-three-quarters icon-battery"></i> Battery</span>
+                        <span id="battery-value">100%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="battery-progress" class="progress-bar" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Shortcuts Tab toggler / config -->
+            <div class="shortcuts-config block-section">
+                <h3>Custom Keywords</h3>
+                <form id="custom-command-form">
+                    <input type="text" id="custom-phrase" placeholder="Voice trigger (e.g. secret folder)" required>
+                    <input type="text" id="custom-action" placeholder="Path or URL (e.g. C:\...)" required>
+                    <button type="submit" class="btn btn-secondary btn-full">
+                        <i class="fa-solid fa-plus"></i> Add Shortcut
+                    </button>
+                </form>
+                <div class="custom-keywords-list" id="custom-keywords-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Display -->
+        <main class="main-content">
+            <!-- Top Navigation / Stats header -->
+            <header class="top-bar glass-panel">
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span id="status-display-text">System Link Online</span>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button id="btn-toggle-listener" class="btn btn-secondary" style="border-color: var(--text-success); color: var(--text-success);" title="Toggle System-Wide 'Ultra' Listening">
+                        <i class="fa-solid fa-ear-listen"></i> Voice Mode: ACTIVE
+                    </button>
+                    <button id="btn-open-commands" class="btn btn-secondary">
+                        <i class="fa-solid fa-terminal"></i> Command Directory
+                    </button>
+                    <div class="system-time">
+                        <span id="clock-time">12:00 PM</span>
+                        <span id="clock-date" class="date-lbl">Sunday, August 16, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Visualizer Card -->
+            <section class="visualizer-card glass-panel">
+                <div class="visualizer-container">
+                    <canvas id="waveform-canvas"></canvas>
+                    <div class="assistant-circle" id="mic-trigger-btn">
+                        <div class="circle-outer"></div>
+                        <div class="circle-inner">
+                            <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="feedback-status">
+                    <h2 id="assistant-state">Click to Activate Ultra</h2>
+                    <p id="live-transcript" class="transcript-preview">Waiting for trigger word "Ultra" or manual activation...</p>
+                </div>
+            </section>
+
+            <!-- Interactive Command Feed -->
+            <section class="chat-container glass-panel">
+                <div class="section-title">
+                    <h3>Activity Log & Command History</h3>
+                    <button class="btn btn-icon-only" id="clear-feed-btn" title="Clear History">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+                <div class="chat-feed" id="chat-feed">
+                    <div class="chat-message system">
+                        <div class="chat-sender">
+                            <span class="sender-name">System</span>
+                            <span class="badge badge-system">Init</span>
+                        </div>
+                        <div class="chat-text">
+                            Hello! I am <strong>Ultra</strong>. Web search & URL commands now open directly in your <strong>current tab</strong>. Speak commands like <em>"open Youtube"</em>, <em>"volume 50%"</em>, <em>"brightness up"</em>, <em>"empty recycle bin"</em>, or <em>"close Notepad"</em>. Click <strong>Command Directory</strong> above for all system controls.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Voice ID Enrollment Modal Wizard -->
+    <div class="modal-overlay" id="enrollment-modal">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h2>Voice ID Calibration Wizard</h2>
+                <button class="btn btn-icon-only close-modal" id="btn-close-modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="wizard-desc">
+                    Teach Ultra to recognize your unique voice. Record <strong>2 voice samples</strong> — speak clearly and naturally.
+                </p>
+                
+                <div class="wizard-steps">
+                    <!-- Step 1 -->
+                    <div class="step-card" id="step-1">
+                        <div class="step-num">1</div>
+                        <div class="step-info">
+                            <h4>Say: "Hey Ultra"</h4>
+                            <span class="step-status" id="step-status-1">Ready to record</span>
+                        </div>
+                        <button class="btn btn-icon-only step-rec-btn" data-step="1">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="step-card lock-step" id="step-2">
+                        <div class="step-num">2</div>
+                        <div class="step-info">
+                            <h4>Say: "Ultra open Chrome"</h4>
+                            <span class="step-status" id="step-status-2">Locked</span>
+                        </div>
+                        <button class="btn btn-icon-only step-rec-btn" data-step="2" disabled>
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calibration-controls">
+                    <button class="btn btn-secondary" id="btn-reset-calibration">
+                        <i class="fa-solid fa-rotate-left"></i> Start Over
+                    </button>
+                    <button class="btn btn-primary" id="btn-save-calibration" disabled>
+                        <i class="fa-solid fa-floppy-disk"></i> Register Voice Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Commands Directory Modal -->
+    <div class="modal-overlay" id="commands-modal">
+        <div class="modal-card glass-panel" style="max-width: 680px; max-height: 85vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-terminal" style="color: var(--secondary)"></i> System Commands Directory</h2>
+                <button class="btn btn-icon-only" id="btn-close-commands-modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="font-size: 12px; line-height: 1.6;">
+                <p style="color: var(--text-muted); margin-bottom: 16px;">
+                    Below is the complete suite of voice commands available in Ultra. All web navigation commands open directly in your <strong>current tab</strong>.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="background: rgba(0,43,54,0.6); padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);">
+                        <h4 style="color: var(--secondary); margin-bottom: 8px;"><i class="fa-solid fa-globe"></i> Web Navigation</h4>
+                        <ul style="padding-left: 16px; color: var(--text-main);">
+                            <li><code>open google / youtube / github</code></li>
+                            <li><code>open gmail / reddit / chatgpt</code></li>
+                            <li><code>open amazon / netflix / maps</code></li>
+                            <li><code>search google for [query]</code></li>
+                            <li><code>search youtube for [query]</code></li>
+                            <li><code>search wikipedia / amazon for [query]</code></li>
+                            <li><code>open website [url] / go to [url]</code></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(0,43,54,0.6); padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);">
+                        <h4 style="color: var(--accent); margin-bottom: 8px;"><i class="fa-solid fa-volume-high"></i> Audio & Display</h4>
+                        <ul style="padding-left: 16px; color: var(--text-main);">
+                            <li><code>volume up / volume down / mute</code></li>
+                            <li><code>volume 50% / set volume to 80%</code></li>
+                            <li><code>brightness up / brightness down</code></li>
+                            <li><code>set brightness to 70%</code></li>
+                            <li><code>play / pause / next song / prev song</code></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(0,43,54,0.6); padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);">
+                        <h4 style="color: var(--primary); margin-bottom: 8px;"><i class="fa-solid fa-window-restore"></i> Window & App Controls</h4>
+                        <ul style="padding-left: 16px; color: var(--text-main);">
+                            <li><code>open Notepad / Calculator / Paint</code></li>
+                            <li><code>open Task Manager / Explorer / Code</code></li>
+                            <li><code>close Notepad / Chrome / Spotify</code></li>
+                            <li><code>close window / maximize / minimize</code></li>
+                            <li><code>switch window / switch app</code></li>
+                            <li><code>new tab / close tab / next tab</code></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(0,43,54,0.6); padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);">
+                        <h4 style="color: var(--text-success); margin-bottom: 8px;"><i class="fa-solid fa-power-off"></i> Power & System Utilities</h4>
+                        <ul style="padding-left: 16px; color: var(--text-main);">
+                            <li><code>shutdown computer / cancel shutdown</code></li>
+                            <li><code>restart computer / sleep computer</code></li>
+                            <li><code>lock computer / sign out</code></li>
+                            <li><code>empty recycle bin</code></li>
+                            <li><code>take screenshot</code></li>
+                            <li><code>disk space / my ip / system status</code></li>
+                            <li><code>open Downloads / Documents / Desktop</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

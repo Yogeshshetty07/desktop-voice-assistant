@@ -1,0 +1,10 @@
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+voice_profile.json
+.vscode/
+.idea/
+.DS_Store

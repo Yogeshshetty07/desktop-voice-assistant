@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+psutil
+numpy
+speechrecognition
+pyttsx3
+pyaudio
